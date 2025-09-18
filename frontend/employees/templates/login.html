@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Employee Management{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card fade-in-up">
+        <div class="text-center">
+            <div class="login-icon">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+            <h2 class="text-gradient mb-4">Employee Login</h2>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="username" class="form-label">
+                    <i class="bi bi-person me-2"></i>Username
+                </label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-person"></i>
+                    </span>
+                    <input type="text" class="form-control" id="username" name="username" 
+                           placeholder="Enter your username" required>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label for="password" class="form-label">
+                    <i class="bi bi-lock me-2"></i>Password
+                </label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-lock"></i>
+                    </span>
+                    <input type="password" class="form-control" id="password" name="password" 
+                           placeholder="Enter your password" required>
+                    <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100 mb-3 shadow-glow">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+            </button>
+        </form>
+        
+        <div class="text-center mb-3">
+            <p class="text-muted">Don't have an account? 
+                <a href="{% url 'register' %}" class="text-gradient text-decoration-none">Register here</a>
+            </p>
+        </div>
+        
+        
+        <div class="row mt-4 text-center">
+            <div class="col-4">
+                <div class="text-gradient">
+                    <i class="bi bi-shield-check fs-4"></i>
+                    <small class="d-block text-muted">Secure</small>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="text-gradient">
+                    <i class="bi bi-graph-up fs-4"></i>
+                    <small class="d-block text-muted">Analytics</small>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="text-gradient">
+                    <i class="bi bi-people fs-4"></i>
+                    <small class="d-block text-muted">Team</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Password toggle functionality
+document.getElementById('togglePassword').addEventListener('click', function() {
+    const passwordField = document.getElementById('password');
+    const icon = this.querySelector('i');
+    
+    if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+    } else {
+        passwordField.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+    }
+});
+
+
+// Add smooth focus effects
+document.querySelectorAll('.form-control').forEach(input => {
+    input.addEventListener('focus', function() {
+        this.parentElement.style.transform = 'translateY(-2px)';
+        this.parentElement.style.transition = 'all 0.3s ease';
+    });
+    
+    input.addEventListener('blur', function() {
+        this.parentElement.style.transform = '';
+    });
+});
+</script>
+{% endblock %}

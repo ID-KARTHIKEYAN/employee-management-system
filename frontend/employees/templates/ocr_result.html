@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+
+{% block title %}OCR Scan Results{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-body p-4">
+                <h3 class="card-title mb-4">
+                    <i class="bi bi-check-circle text-success"></i> OCR Scan Results
+                </h3>
+                
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle"></i> Document scanned successfully! 
+                    Review the extracted information below.
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-12">
+                        <h5 class="mb-3">Review and Complete Employee Data</h5>
+                        <p class="text-muted">The form has been pre-filled with extracted data. Please review and fill in any missing information.</p>
+                        
+                        <form action="{% url 'add_employee' %}" method="post" class="needs-validation" novalidate>
+                            {% csrf_token %}
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">Basic Information</h6>
+                                    
+                                    <div class="mb-3">
+                                        <label for="employee_id" class="form-label">Employee ID *</label>
+                                        <input type="text" class="form-control" id="employee_id" name="employee_id" 
+                                               value="{{ parsed_data.employee_id|default:'' }}" required>
+                                        {% if not parsed_data.employee_id %}
+                                        <div class="form-text text-warning"><i class="bi bi-exclamation-triangle"></i> Not found in scan - please enter manually</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="first_name" class="form-label">First Name *</label>
+                                            <input type="text" class="form-control" id="first_name" name="first_name" 
+                                                   value="{{ parsed_data.first_name|default:'' }}" required>
+                                            {% if not parsed_data.first_name %}
+                                            <div class="form-text text-warning"><i class="bi bi-exclamation-triangle"></i> Not found in scan</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="last_name" class="form-label">Last Name *</label>
+                                            <input type="text" class="form-control" id="last_name" name="last_name" 
+                                                   value="{{ parsed_data.last_name|default:'' }}" required>
+                                            {% if not parsed_data.last_name %}
+                                            <div class="form-text text-warning"><i class="bi bi-exclamation-triangle"></i> Not found in scan</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="email" class="form-label">Email *</label>
+                                        <input type="email" class="form-control" id="email" name="email" 
+                                               value="{{ parsed_data.email|default:'' }}" required>
+                                        {% if not parsed_data.email %}
+                                        <div class="form-text text-warning"><i class="bi bi-exclamation-triangle"></i> Not found in scan</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">Additional Information</h6>
+                                    
+                                    <div class="mb-3">
+                                        <label for="phone" class="form-label">Phone Number</label>
+                                        <input type="tel" class="form-control" id="phone" name="phone" 
+                                               value="{{ parsed_data.phone|default:'' }}">
+                                        {% if not parsed_data.phone %}
+                                        <div class="form-text text-warning"><i class="bi bi-exclamation-triangle"></i> Not found in scan</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="department" class="form-label">Department *</label>
+                                        <input type="text" class="form-control" id="department" name="department" 
+                                               value="{{ parsed_data.department|default:'' }}" required>
+                                        {% if not parsed_data.department %}
+                                        <div class="form-text text-warning"><i class="bi bi-exclamation-triangle"></i> Not found in scan</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="position" class="form-label">Position *</label>
+                                        <input type="text" class="form-control" id="position" name="position" 
+                                               value="{{ parsed_data.position|default:'' }}" required>
+                                        {% if not parsed_data.position %}
+                                        <div class="form-text text-warning"><i class="bi bi-exclamation-triangle"></i> Not found in scan</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="salary" class="form-label">Salary</label>
+                                        <input type="number" step="0.01" class="form-control" id="salary" name="salary" 
+                                               value="{{ parsed_data.salary|default:'' }}">
+                                        {% if not parsed_data.salary %}
+                                        <div class="form-text text-warning"><i class="bi bi-exclamation-triangle"></i> Not found in scan</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-3">
+                                <div class="col-md-12">
+                                    <h6 class="mb-3">Address Information</h6>
+                                    
+                                    <div class="mb-3">
+                                        <label for="address" class="form-label">Address</label>
+                                        <textarea class="form-control" id="address" name="address" rows="2">{{ parsed_data.address|default:'' }}</textarea>
+                                        {% if not parsed_data.address %}
+                                        <div class="form-text text-warning"><i class="bi bi-exclamation-triangle"></i> Not found in scan</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="city" class="form-label">City</label>
+                                            <input type="text" class="form-control" id="city" name="city" 
+                                                   value="{{ parsed_data.city|default:'' }}">
+                                            {% if not parsed_data.city %}
+                                            <div class="form-text text-warning"><i class="bi bi-exclamation-triangle"></i> Not found in scan</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="state" class="form-label">State</label>
+                                            <input type="text" class="form-control" id="state" name="state" 
+                                                   value="{{ parsed_data.state|default:'' }}">
+                                            {% if not parsed_data.state %}
+                                            <div class="form-text text-warning"><i class="bi bi-exclamation-triangle"></i> Not found in scan</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-circle"></i> Save Employee Information
+                                    </button>
+                                    <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                                        <i class="bi bi-x-circle"></i> Cancel
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                        
+                        <script>
+                            // Form validation
+                            (function () {
+                                'use strict'
+                                var forms = document.querySelectorAll('.needs-validation')
+                                
+                                Array.prototype.slice.call(forms).forEach(function (form) {
+                                    form.addEventListener('submit', function (event) {
+                                        if (!form.checkValidity()) {
+                                            event.preventDefault()
+                                            event.stopPropagation()
+                                        }
+                                        form.classList.add('was-validated')
+                                    }, false)
+                                })
+                            })()
+                            
+                            // Highlight empty required fields
+                            document.addEventListener('DOMContentLoaded', function() {
+                                const requiredInputs = document.querySelectorAll('input[required]');
+                                requiredInputs.forEach(input => {
+                                    if (!input.value) {
+                                        input.classList.add('border-warning');
+                                    }
+                                });
+                            });
+                        </script>
+                    </div>
+                </div>
+                                    
+                                    {% if parsed_data.email %}
+                                    <tr>
+                                        <th>Email</th>
+                                        <td>{{ parsed_data.email }}</td>
+                                        <input type="hidden" name="email" value="{{ parsed_data.email }}">
+                                    </tr>
+                                    {% endif %}
+                                    
+                                    {% if parsed_data.phone %}
+                                    <tr>
+                                        <th>Phone</th>
+                                        <td>{{ parsed_data.phone }}</td>
+                                        <input type="hidden" name="phone" value="{{ parsed_data.phone }}">
+                                    </tr>
+                                    {% endif %}
+                                    
+                                    {% if parsed_data.department %}
+                                    <tr>
+                                        <th>Department</th>
+                                        <td>{{ parsed_data.department }}</td>
+                                        <input type="hidden" name="department" value="{{ parsed_data.department }}">
+                                    </tr>
+                                    {% endif %}
+                                    
+                                    {% if parsed_data.position %}
+                                    <tr>
+                                        <th>Position</th>
+                                        <td>{{ parsed_data.position }}</td>
+                                        <input type="hidden" name="position" value="{{ parsed_data.position }}">
+                                    </tr>
+                                    {% endif %}
+                                    
+                                    {% if parsed_data.date_of_birth %}
+                                    <tr>
+                                        <th>Date of Birth</th>
+                                        <td>{{ parsed_data.date_of_birth }}</td>
+                                        <input type="hidden" name="date_of_birth" value="{{ parsed_data.date_of_birth }}">
+                                    </tr>
+                                    {% endif %}
+                                    
+                                    {% if parsed_data.hire_date %}
+                                    <tr>
+                                        <th>Hire Date</th>
+                                        <td>{{ parsed_data.hire_date }}</td>
+                                        <input type="hidden" name="hire_date" value="{{ parsed_data.hire_date }}">
+                                    </tr>
+                                    {% endif %}
+                                    
+                                    {% if parsed_data.address %}
+                                    <tr>
+                                        <th>Address</th>
+                                        <td>{{ parsed_data.address }}</td>
+                                        <input type="hidden" name="address" value="{{ parsed_data.address }}">
+                                    </tr>
+                                    {% endif %}
+                                    
+                                    {% if parsed_data.city %}
+                                    <tr>
+                                        <th>City</th>
+                                        <td>{{ parsed_data.city }}</td>
+                                        <input type="hidden" name="city" value="{{ parsed_data.city }}">
+                                    </tr>
+                                    {% endif %}
+                                    
+                                    {% if parsed_data.state %}
+                                    <tr>
+                                        <th>State</th>
+                                        <td>{{ parsed_data.state }}</td>
+                                        <input type="hidden" name="state" value="{{ parsed_data.state }}">
+                                    </tr>
+                                    {% endif %}
+                                    
+                                    {% if parsed_data.postal_code %}
+                                    <tr>
+                                        <th>Postal Code</th>
+                                        <td>{{ parsed_data.postal_code }}</td>
+                                        <input type="hidden" name="postal_code" value="{{ parsed_data.postal_code }}">
+                                    </tr>
+                                    {% endif %}
+                                    
+                                    {% if parsed_data.gender %}
+                                    <tr>
+                                        <th>Gender</th>
+                                        <td>{{ parsed_data.gender }}</td>
+                                        <input type="hidden" name="gender" value="{{ parsed_data.gender }}">
+                                    </tr>
+                                    {% endif %}
+                                    
+                                    {% if parsed_data.marital_status %}
+                                    <tr>
+                                        <th>Marital Status</th>
+                                        <td>{{ parsed_data.marital_status }}</td>
+                                        <input type="hidden" name="marital_status" value="{{ parsed_data.marital_status }}">
+                                    </tr>
+                                    {% endif %}
+                                    
+                                    {% if parsed_data.salary %}
+                                    <tr>
+                                        <th>Salary</th>
+                                        <td>${{ parsed_data.salary }}</td>
+                                        <input type="hidden" name="salary" value="{{ parsed_data.salary }}">
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                            
+                            {% if parsed_data %}
+                            <div class="mt-3">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-person-plus"></i> Create Employee from Data
+                                </button>
+                            </div>
+                            {% endif %}
+                        </form>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h5 class="mb-3">Raw Extracted Text</h5>
+                        <div class="border rounded p-3" style="max-height: 500px; overflow-y: auto; background-color: #f8f9fa;">
+                            <pre style="white-space: pre-wrap; word-wrap: break-word;">{{ extracted_text }}</pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <a href="{% url 'ocr_scan' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Scan Another Document
+                    </a>
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-house"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,328 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Employee Management{% endblock %}
+
+{% block content %}
+<div class="row mb-4 fade-in-up">
+    <div class="col">
+        <h2 class="text-gradient">
+            <i class="bi bi-speedometer2"></i> Employee Dashboard
+        </h2>
+        <p class="text-muted">Manage your workforce efficiently</p>
+    </div>
+    <div class="col text-end">
+        {% if user.role in 'admin,hr' %}
+        <a href="{% url 'add_employee' %}" class="btn btn-primary me-2">
+            <i class="bi bi-person-plus"></i> Add Employee
+        </a>
+        <a href="{% url 'ocr_scan' %}" class="btn btn-light">
+            <i class="bi bi-camera"></i> OCR Scan
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stats-card fade-in-up" onclick="filterEmployees('all')">
+            <i class="bi bi-people fs-1 text-gradient mb-2"></i>
+            <h5>Total Employees</h5>
+            <h2 id="total-count">{{ employees|length }}</h2>
+            <small class="text-muted">Click to view all</small>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card fade-in-up" style="animation-delay: 0.1s;" onclick="filterEmployees('active')">
+            <i class="bi bi-person-check fs-1 text-gradient mb-2"></i>
+            <h5>Active</h5>
+            <h2 id="active-count">{{ employees|length }}</h2>
+            <small class="text-muted">Click to filter active</small>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card fade-in-up" style="animation-delay: 0.2s;" onclick="showDepartments()">
+            <i class="bi bi-building fs-1 text-gradient mb-2"></i>
+            <h5>Departments</h5>
+            <h2 id="dept-count">{% regroup employees by department as dept_list %}{{ dept_list|length }}</h2>
+            <small class="text-muted">Click to view breakdown</small>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card fade-in-up" style="animation-delay: 0.3s;" onclick="showRecentHires()">
+            <i class="bi bi-calendar-plus fs-1 text-gradient mb-2"></i>
+            <h5>Recent Hires</h5>
+            <h2 id="recent-count">3</h2>
+            <small class="text-muted">Last 30 days</small>
+        </div>
+    </div>
+</div>
+
+<!-- Employee List Card -->
+<div class="card fade-in-up" style="animation-delay: 0.4s;">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="bi bi-list-ul me-2"></i>Employee Directory
+        </h5>
+        <div class="d-flex gap-2">
+            <input type="search" id="employee-search" class="form-control form-control-sm" placeholder="Search employees..." style="width: 200px;">
+            <div class="dropdown">
+                <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-funnel"></i> Filter
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#" onclick="filterByDepartment('all')">All Departments</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="filterByDepartment('IT')">IT</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="filterByDepartment('HR')">HR</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="filterByDepartment('Finance')">Finance</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="#" onclick="filterByStatus('active')">Active Only</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="filterByStatus('inactive')">Inactive Only</a></li>
+                </ul>
+            </div>
+            <button class="btn btn-outline-success btn-sm" onclick="exportData()">
+                <i class="bi bi-download"></i> Export
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if employees %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th><i class="bi bi-hash me-1"></i>ID</th>
+                        <th><i class="bi bi-person me-1"></i>Name</th>
+                        <th><i class="bi bi-envelope me-1"></i>Email</th>
+                        <th><i class="bi bi-building me-1"></i>Department</th>
+                        <th><i class="bi bi-briefcase me-1"></i>Position</th>
+                        <th><i class="bi bi-telephone me-1"></i>Phone</th>
+                        <th><i class="bi bi-activity me-1"></i>Status</th>
+                        <th><i class="bi bi-gear me-1"></i>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for employee in employees %}
+                    <tr>
+                        <td><span class="badge bg-gradient">{{ employee.employee_id }}</span></td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-placeholder me-2">
+                                    <i class="bi bi-person-circle fs-4 text-gradient"></i>
+                                </div>
+                                <strong>{{ employee.full_name }}</strong>
+                            </div>
+                        </td>
+                        <td>{{ employee.email }}</td>
+                        <td>
+                            {% if employee.department %}
+                                <span class="badge bg-info">{{ employee.department }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ employee.position|default:"-" }}</td>
+                        <td>{{ employee.phone|default:"-" }}</td>
+                        <td>
+                            {% if employee.is_active %}
+                            <span class="badge bg-success">
+                                <i class="bi bi-check-circle me-1"></i>Active
+                            </span>
+                            {% else %}
+                            <span class="badge bg-danger">
+                                <i class="bi bi-x-circle me-1"></i>Inactive
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.role == 'admin' %}
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'edit_employee' employee.id %}" 
+                                   class="btn btn-outline-primary" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'delete_employee' employee.id %}" 
+                                   class="btn btn-outline-danger" title="Delete"
+                                   onclick="return confirm('Are you sure you want to delete this employee?')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-people fs-1 text-muted mb-3"></i>
+            <h5 class="text-muted">No employees found</h5>
+            <p class="text-muted">Get started by adding your first employee to the system.</p>
+            {% if user.role in 'admin,hr' %}
+            <a href="{% url 'add_employee' %}" class="btn btn-primary">
+                <i class="bi bi-person-plus me-2"></i>Add First Employee
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Enhanced search functionality
+document.getElementById('employee-search').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('tbody tr');
+    let visibleCount = 0;
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const isVisible = text.includes(searchTerm);
+        row.style.display = isVisible ? '' : 'none';
+        if (isVisible) visibleCount++;
+    });
+    
+    // Update search results indicator
+    updateSearchResults(visibleCount, rows.length);
+});
+
+// Filter functions
+function filterEmployees(type) {
+    const rows = document.querySelectorAll('tbody tr');
+    rows.forEach(row => {
+        row.style.display = '';
+    });
+    
+    // Add visual feedback
+    document.querySelectorAll('.stats-card').forEach(card => {
+        card.style.transform = '';
+        card.style.boxShadow = '';
+    });
+    
+    event.target.closest('.stats-card').style.transform = 'scale(1.05)';
+    event.target.closest('.stats-card').style.boxShadow = '0 0 30px rgba(99, 102, 241, 0.4)';
+}
+
+function filterByDepartment(dept) {
+    const rows = document.querySelectorAll('tbody tr');
+    rows.forEach(row => {
+        if (dept === 'all') {
+            row.style.display = '';
+        } else {
+            const deptCell = row.cells[3].textContent.trim();
+            row.style.display = deptCell.includes(dept) ? '' : 'none';
+        }
+    });
+}
+
+function filterByStatus(status) {
+    const rows = document.querySelectorAll('tbody tr');
+    rows.forEach(row => {
+        const statusCell = row.cells[6].textContent.toLowerCase();
+        if (status === 'active') {
+            row.style.display = statusCell.includes('active') ? '' : 'none';
+        } else {
+            row.style.display = statusCell.includes('inactive') ? '' : 'none';
+        }
+    });
+}
+
+function showDepartments() {
+    // Create modal or alert showing department breakdown
+    const departments = {};
+    document.querySelectorAll('tbody tr').forEach(row => {
+        const dept = row.cells[3].textContent.trim() || 'Unassigned';
+        departments[dept] = (departments[dept] || 0) + 1;
+    });
+    
+    let message = 'Department Breakdown:\n\n';
+    Object.entries(departments).forEach(([dept, count]) => {
+        message += `${dept}: ${count} employees\n`;
+    });
+    
+    alert(message);
+}
+
+function showRecentHires() {
+    alert('Recent Hires feature coming soon!\nThis will show employees hired in the last 30 days.');
+}
+
+function exportData() {
+    // Simple CSV export
+    const rows = Array.from(document.querySelectorAll('tbody tr:not([style*="display: none"])'));
+    let csv = 'ID,Name,Email,Department,Position,Phone,Status\n';
+    
+    rows.forEach(row => {
+        const cells = Array.from(row.cells).slice(0, 7);
+        const rowData = cells.map(cell => {
+            return '"' + cell.textContent.trim().replace(/"/g, '""') + '"';
+        }).join(',');
+        csv += rowData + '\n';
+    });
+    
+    // Download CSV
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'employees.csv';
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+
+function updateSearchResults(visible, total) {
+    // Add search results indicator if it doesn't exist
+    let indicator = document.getElementById('search-results');
+    if (!indicator) {
+        indicator = document.createElement('small');
+        indicator.id = 'search-results';
+        indicator.className = 'text-muted ms-2';
+        document.querySelector('.card-header h5').appendChild(indicator);
+    }
+    
+    if (visible < total) {
+        indicator.textContent = `(${visible} of ${total} shown)`;
+        indicator.style.display = 'inline';
+    } else {
+        indicator.style.display = 'none';
+    }
+}
+
+// Enhanced hover effects for table rows
+document.querySelectorAll('tbody tr').forEach(row => {
+    row.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateX(8px)';
+        this.style.transition = 'all 0.3s ease';
+        this.style.backgroundColor = 'rgba(99, 102, 241, 0.1)';
+    });
+    
+    row.addEventListener('mouseleave', function() {
+        this.style.transform = '';
+        this.style.backgroundColor = '';
+    });
+});
+
+// Add loading animation for stats cards
+document.querySelectorAll('.stats-card').forEach((card, index) => {
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', function() {
+        // Add click animation
+        this.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+            this.style.transform = '';
+        }, 150);
+    });
+});
+
+// Auto-refresh stats every 30 seconds (if needed)
+setInterval(() => {
+    // This could be used to fetch updated stats via AJAX
+    console.log('Stats refresh interval - implement AJAX call here if needed');
+}, 30000);
+</script>
+{% endblock %}

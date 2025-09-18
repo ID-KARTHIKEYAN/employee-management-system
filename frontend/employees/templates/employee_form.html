@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if employee %}Edit{% else %}Add{% endif %} Employee{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-body p-4">
+                <h3 class="card-title mb-4">
+                    {% if employee %}
+                    <i class="bi bi-pencil-square"></i> Edit Employee
+                    {% else %}
+                    <i class="bi bi-person-plus"></i> Add New Employee
+                    {% endif %}
+                </h3>
+                
+                <form method="post" id="employee-form" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Basic Information</h5>
+                            
+                            <div class="mb-3">
+                                <label for="employee_id" class="form-label">Employee ID *</label>
+                                <input type="text" class="form-control" id="employee_id" name="employee_id" 
+                                       value="{{ employee.employee_id|default:'' }}" required>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="first_name" class="form-label">First Name *</label>
+                                    <input type="text" class="form-control" id="first_name" name="first_name" 
+                                           value="{{ employee.first_name|default:'' }}" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="last_name" class="form-label">Last Name *</label>
+                                    <input type="text" class="form-control" id="last_name" name="last_name" 
+                                           value="{{ employee.last_name|default:'' }}" required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="email" name="email" 
+                                       value="{{ employee.email|default:'' }}" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Phone</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" 
+                                       value="{{ employee.phone|default:'' }}">
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="date_of_birth" class="form-label">Date of Birth</label>
+                                    <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" 
+                                           value="{{ employee.date_of_birth|default:'' }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="gender" class="form-label">Gender</label>
+                                    <select class="form-select" id="gender" name="gender">
+                                        <option value="">Select...</option>
+                                        <option value="Male" {% if employee.gender == 'Male' %}selected{% endif %}>Male</option>
+                                        <option value="Female" {% if employee.gender == 'Female' %}selected{% endif %}>Female</option>
+                                        <option value="Other" {% if employee.gender == 'Other' %}selected{% endif %}>Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="marital_status" class="form-label">Marital Status</label>
+                                <select class="form-select" id="marital_status" name="marital_status">
+                                    <option value="">Select...</option>
+                                    <option value="Single" {% if employee.marital_status == 'Single' %}selected{% endif %}>Single</option>
+                                    <option value="Married" {% if employee.marital_status == 'Married' %}selected{% endif %}>Married</option>
+                                    <option value="Divorced" {% if employee.marital_status == 'Divorced' %}selected{% endif %}>Divorced</option>
+                                    <option value="Widowed" {% if employee.marital_status == 'Widowed' %}selected{% endif %}>Widowed</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Employment Details</h5>
+                            
+                            <div class="mb-3">
+                                <label for="department" class="form-label">Department</label>
+                                <input type="text" class="form-control" id="department" name="department" 
+                                       value="{{ employee.department|default:'' }}">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="position" class="form-label">Position</label>
+                                <input type="text" class="form-control" id="position" name="position" 
+                                       value="{{ employee.position|default:'' }}">
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="hire_date" class="form-label">Hire Date</label>
+                                    <input type="date" class="form-control" id="hire_date" name="hire_date" 
+                                           value="{{ employee.hire_date|default:'' }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="salary" class="form-label">Salary</label>
+                                    <input type="number" class="form-control" id="salary" name="salary" 
+                                           step="0.01" value="{{ employee.salary|default:'' }}">
+                                </div>
+                            </div>
+                            
+                            <h5 class="mb-3 mt-4">Address Information</h5>
+                            
+                            <div class="mb-3">
+                                <label for="address" class="form-label">Street Address</label>
+                                <input type="text" class="form-control" id="address" name="address" 
+                                       value="{{ employee.address|default:'' }}">
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="city" class="form-label">City</label>
+                                    <input type="text" class="form-control" id="city" name="city" 
+                                           value="{{ employee.city|default:'' }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="state" class="form-label">State</label>
+                                    <input type="text" class="form-control" id="state" name="state" 
+                                           value="{{ employee.state|default:'' }}">
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="country" class="form-label">Country</label>
+                                    <input type="text" class="form-control" id="country" name="country" 
+                                           value="{{ employee.country|default:'' }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="postal_code" class="form-label">Postal Code</label>
+                                    <input type="text" class="form-control" id="postal_code" name="postal_code" 
+                                           value="{{ employee.postal_code|default:'' }}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Emergency Contact</h5>
+                            <div class="mb-3">
+                                <label for="emergency_contact_name" class="form-label">Contact Name</label>
+                                <input type="text" class="form-control" id="emergency_contact_name" 
+                                       name="emergency_contact_name" value="{{ employee.emergency_contact_name|default:'' }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="emergency_contact_phone" class="form-label">Contact Phone</label>
+                                <input type="tel" class="form-control" id="emergency_contact_phone" 
+                                       name="emergency_contact_phone" value="{{ employee.emergency_contact_phone|default:'' }}">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Additional Notes</h5>
+                            <div class="mb-3">
+                                <label for="notes" class="form-label">Notes</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="4">{{ employee.notes|default:'' }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary" id="submit-btn">
+                            <span class="spinner-border spinner-border-sm me-2 d-none" role="status"></span>
+                            <i class="bi bi-check-circle"></i> 
+                            {% if employee %}Update{% else %}Create{% endif %} Employee
+                        </button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="button" class="btn btn-outline-info ms-2" onclick="validateForm()">
+                            <i class="bi bi-shield-check"></i> Validate
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Form validation and enhancement
+document.getElementById('employee-form').addEventListener('submit', function(e) {
+    const submitBtn = document.getElementById('submit-btn');
+    const spinner = submitBtn.querySelector('.spinner-border');
+    
+    // Show loading state
+    spinner.classList.remove('d-none');
+    submitBtn.disabled = true;
+    
+    // Basic validation
+    if (!validateForm()) {
+        e.preventDefault();
+        spinner.classList.add('d-none');
+        submitBtn.disabled = false;
+        return false;
+    }
+});
+
+function validateForm() {
+    let isValid = true;
+    const requiredFields = ['employee_id', 'first_name', 'last_name', 'email'];
+    
+    // Clear previous validation states
+    document.querySelectorAll('.is-invalid').forEach(field => {
+        field.classList.remove('is-invalid');
+    });
+    
+    // Remove existing feedback
+    document.querySelectorAll('.invalid-feedback').forEach(feedback => {
+        feedback.remove();
+    });
+    
+    requiredFields.forEach(fieldName => {
+        const field = document.getElementById(fieldName);
+        if (!field.value.trim()) {
+            showFieldError(field, 'This field is required');
+            isValid = false;
+        }
+    });
+    
+    // Email validation
+    const emailField = document.getElementById('email');
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (emailField.value && !emailRegex.test(emailField.value)) {
+        showFieldError(emailField, 'Please enter a valid email address');
+        isValid = false;
+    }
+    
+    // Phone validation (if provided)
+    const phoneField = document.getElementById('phone');
+    const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
+    if (phoneField.value && !phoneRegex.test(phoneField.value.replace(/[\s\-\(\)]/g, ''))) {
+        showFieldError(phoneField, 'Please enter a valid phone number');
+        isValid = false;
+    }
+    
+    // Show validation result
+    if (isValid) {
+        showAlert('success', 'Form validation passed! ✓');
+    } else {
+        showAlert('danger', 'Please fix the errors below');
+    }
+    
+    return isValid;
+}
+
+function showFieldError(field, message) {
+    field.classList.add('is-invalid');
+    const feedback = document.createElement('div');
+    feedback.className = 'invalid-feedback';
+    feedback.textContent = message;
+    field.parentNode.appendChild(feedback);
+}
+
+function showAlert(type, message) {
+    // Remove existing alerts
+    document.querySelectorAll('.validation-alert').forEach(alert => alert.remove());
+    
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type} alert-dismissible fade show validation-alert`;
+    alert.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const form = document.getElementById('employee-form');
+    form.insertBefore(alert, form.firstChild);
+    
+    // Auto-dismiss after 3 seconds for success messages
+    if (type === 'success') {
+        setTimeout(() => {
+            alert.remove();
+        }, 3000);
+    }
+}
+
+// Auto-generate employee ID
+document.getElementById('first_name').addEventListener('input', generateEmployeeId);
+document.getElementById('last_name').addEventListener('input', generateEmployeeId);
+
+function generateEmployeeId() {
+    const firstName = document.getElementById('first_name').value;
+    const lastName = document.getElementById('last_name').value;
+    const employeeIdField = document.getElementById('employee_id');
+    
+    if (firstName && lastName && !employeeIdField.value) {
+        const id = (firstName.substring(0, 2) + lastName.substring(0, 2) + 
+                   Math.floor(Math.random() * 1000).toString().padStart(3, '0')).toUpperCase();
+        employeeIdField.value = id;
+        
+        // Add visual feedback
+        employeeIdField.style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
+        setTimeout(() => {
+            employeeIdField.style.backgroundColor = '';
+        }, 1000);
+    }
+}
+
+// Real-time validation feedback
+document.querySelectorAll('input[required]').forEach(field => {
+    field.addEventListener('blur', function() {
+        if (!this.value.trim()) {
+            this.classList.add('is-invalid');
+        } else {
+            this.classList.remove('is-invalid');
+        }
+    });
+    
+    field.addEventListener('input', function() {
+        if (this.classList.contains('is-invalid') && this.value.trim()) {
+            this.classList.remove('is-invalid');
+            const feedback = this.parentNode.querySelector('.invalid-feedback');
+            if (feedback) feedback.remove();
+        }
+    });
+});
+
+// Enhanced form interactions
+document.querySelectorAll('.form-control, .form-select').forEach(field => {
+    field.addEventListener('focus', function() {
+        this.parentElement.style.transform = 'translateY(-2px)';
+        this.parentElement.style.transition = 'all 0.3s ease';
+    });
+    
+    field.addEventListener('blur', function() {
+        this.parentElement.style.transform = '';
+    });
+});
+
+// Progress indicator
+function updateProgress() {
+    const totalFields = document.querySelectorAll('input, select, textarea').length;
+    const filledFields = Array.from(document.querySelectorAll('input, select, textarea'))
+        .filter(field => field.value.trim() !== '').length;
+    
+    const progress = Math.round((filledFields / totalFields) * 100);
+    
+    // Create or update progress bar
+    let progressBar = document.getElementById('form-progress');
+    if (!progressBar) {
+        progressBar = document.createElement('div');
+        progressBar.id = 'form-progress';
+        progressBar.className = 'progress mb-3';
+        progressBar.innerHTML = '<div class="progress-bar bg-gradient" role="progressbar"></div>';
+        document.querySelector('.card-title').after(progressBar);
+    }
+    
+    const bar = progressBar.querySelector('.progress-bar');
+    bar.style.width = progress + '%';
+    bar.textContent = progress + '% Complete';
+}
+
+// Update progress on field changes
+document.querySelectorAll('input, select, textarea').forEach(field => {
+    field.addEventListener('input', updateProgress);
+});
+
+// Initialize progress
+updateProgress();
+</script>
+{% endblock %}

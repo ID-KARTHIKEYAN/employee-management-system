@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}OCR Document Scan{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body p-5">
+                <h3 class="card-title mb-4">
+                    <i class="bi bi-camera"></i> OCR Document Scanner
+                </h3>
+                
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> 
+                    <strong>How it works:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>Upload an image or PDF containing employee information</li>
+                        <li>Our OCR system will extract text from the document</li>
+                        <li>The system will automatically parse employee details like name, email, phone, etc.</li>
+                        <li>You can then review and create an employee record from the extracted data</li>
+                    </ul>
+                </div>
+                
+                <form method="post" enctype="multipart/form-data" id="ocr-form">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="document" class="form-label">
+                            <strong>Select Document to Scan</strong>
+                        </label>
+                        <div class="input-group">
+                            <input type="file" class="form-control" id="document" name="document" 
+                                   accept="image/*,.pdf" required>
+                            <button type="button" class="btn btn-outline-secondary" onclick="clearFile()">
+                                <i class="bi bi-x"></i>
+                            </button>
+                        </div>
+                        <div class="form-text">
+                            Supported formats: PNG, JPG, JPEG, GIF, PDF (Max size: 10MB)
+                        </div>
+                        <div id="file-preview" class="mt-3" style="display: none;">
+                            <div class="card">
+                                <div class="card-body p-3">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-file-earmark-image fs-4 text-primary me-3"></i>
+                                        <div>
+                                            <div id="file-name" class="fw-bold"></div>
+                                            <div id="file-size" class="text-muted small"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg" id="scan-btn">
+                            <span class="spinner-border spinner-border-sm me-2 d-none" role="status"></span>
+                            <i class="bi bi-upload"></i> Upload and Scan Document
+                        </button>
+                    </div>
+                </form>
+                
+                <hr class="my-4">
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Supported Information</h5>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-check-circle text-success"></i> Employee ID</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Name (First & Last)</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Email Address</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Phone Numbers</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Department & Position</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Additional Data</h5>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-check-circle text-success"></i> Date of Birth</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Hire Date</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Address Information</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Gender & Marital Status</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Salary (if present)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// File input handling
+document.getElementById('document').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('file-preview');
+    const fileName = document.getElementById('file-name');
+    const fileSize = document.getElementById('file-size');
+    
+    if (file) {
+        fileName.textContent = file.name;
+        fileSize.textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+        preview.style.display = 'block';
+        
+        // Validate file size
+        if (file.size > 10 * 1024 * 1024) {
+            alert('File size must be less than 10MB');
+            clearFile();
+            return;
+        }
+        
+        // Validate file type
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'application/pdf'];
+        if (!allowedTypes.includes(file.type)) {
+            alert('Please select a valid image or PDF file');
+            clearFile();
+            return;
+        }
+    } else {
+        preview.style.display = 'none';
+    }
+});
+
+function clearFile() {
+    document.getElementById('document').value = '';
+    document.getElementById('file-preview').style.display = 'none';
+}
+
+// Form submission handling
+document.getElementById('ocr-form').addEventListener('submit', function(e) {
+    const fileInput = document.getElementById('document');
+    const submitBtn = document.getElementById('scan-btn');
+    const spinner = submitBtn.querySelector('.spinner-border');
+    
+    if (!fileInput.files[0]) {
+        e.preventDefault();
+        alert('Please select a file to scan');
+        return;
+    }
+    
+    // Show loading state
+    spinner.classList.remove('d-none');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span><i class="bi bi-hourglass-split"></i> Processing...';
+});
+
+// Drag and drop functionality
+const form = document.getElementById('ocr-form');
+const fileInput = document.getElementById('document');
+
+['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+    form.addEventListener(eventName, preventDefaults, false);
+});
+
+function preventDefaults(e) {
+    e.preventDefault();
+    e.stopPropagation();
+}
+
+['dragenter', 'dragover'].forEach(eventName => {
+    form.addEventListener(eventName, highlight, false);
+});
+
+['dragleave', 'drop'].forEach(eventName => {
+    form.addEventListener(eventName, unhighlight, false);
+});
+
+function highlight(e) {
+    form.classList.add('border-primary', 'bg-light');
+}
+
+function unhighlight(e) {
+    form.classList.remove('border-primary', 'bg-light');
+}
+
+form.addEventListener('drop', handleDrop, false);
+
+function handleDrop(e) {
+    const dt = e.dataTransfer;
+    const files = dt.files;
+    
+    if (files.length > 0) {
+        fileInput.files = files;
+        fileInput.dispatchEvent(new Event('change'));
+    }
+}
+</script>
+{% endblock %}
